@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SuiviSalle Lite</title>
+  <style>
+    body{font-family:Arial,sans-serif;margin:0;background:#0f1220;color:#eaf0ff}
+    .wrap{max-width:1000px;margin:20px auto;padding:0 16px}
+    .card{background:#1a1f35;border:1px solid #5d67ff;border-radius:12px;padding:14px;margin-bottom:14px}
+    input,select,button{padding:8px;border-radius:8px;border:1px solid #424b84;background:#11162b;color:#fff}
+    .row{display:flex;gap:8px;flex-wrap:wrap}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>SuiviSalle Lite (offline)</h1>
+  <div class="card">
+    <h3>Nouvelle réservation</h3>
+    <div class="row">
+      <select id="roomId"><option value="elissa">Palais Elissa</option><option value="hannibal">Palais Hannibal</option></select>
+      <input id="clientName" placeholder="Client" />
+      <input id="eventType" placeholder="Type événement" value="Mariage" />
+      <input id="startAt" type="datetime-local" />
+      <input id="endAt" type="datetime-local" />
+      <input id="totalAmount" type="number" placeholder="Montant total" value="5000" />
+      <input id="depositAmount" type="number" placeholder="Acompte" value="1000" />
+      <button onclick="createReservation()">Créer</button>
+    </div>
+  </div>
+  <div class="card"><h3>Réservations</h3><pre id="resList">[]</pre></div>
+  <div class="card"><h3>Reporting</h3><pre id="report">{}</pre></div>
+</div>
+<script>
+  async function refresh(){
+    const r=await fetch('/api/reservations').then(r=>r.json());
+    document.getElementById('resList').textContent=JSON.stringify(r,null,2);
+    const rep=await fetch('/api/reporting/dashboard').then(r=>r.json());
+    document.getElementById('report').textContent=JSON.stringify(rep,null,2);
+  }
+  async function createReservation(){
+    const g=(id)=>document.getElementById(id).value;
+    const payload={
+      roomId:g('roomId'), clientName:g('clientName'), eventType:g('eventType'),
+      startAt:new Date(g('startAt')).toISOString(), endAt:new Date(g('endAt')).toISOString(),
+      totalAmount:Number(g('totalAmount')), depositAmount:Number(g('depositAmount'))
+    };
+    const res=await fetch('/api/reservations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const data=await res.json();
+    if(!res.ok) alert(data.message||'Erreur');
+    await refresh();
+  }
+  refresh();
+</script>
+</body>
+</html>

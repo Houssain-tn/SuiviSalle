@@ -1,0 +1,55 @@
+:root {
+  font-family: Inter, system-ui, Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+}
+
+.theme-light,
+.theme-dark {
+  min-height: 100vh;
+  padding: 1rem;
+}
+
+.theme-light {
+  background: #f7f7fb;
+  color: #1f1f2b;
+}
+
+.theme-dark {
+  background: #12121b;
+  color: #efefff;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.grid {
+  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  border-radius: 14px;
+  padding: 1rem;
+  border: 1px solid #6b5dd3;
+  background: rgba(122, 102, 255, 0.08);
+}
+
+.badge-row {
+  display: flex;
+  gap: .5rem;
+}
+
+.badge {
+  border-radius: 12px;
+  padding: .2rem .6rem;
+  background: #6b5dd3;
+  color: white;
+}

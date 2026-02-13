@@ -1,0 +1,118 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  GESTIONNAIRE
+  COMPTABLE
+  RECEPTIONNAIRE
+}
+
+enum ReservationStatus {
+  EN_ATTENTE
+  CONFIRMEE
+  ANNULEE
+  TERMINEE
+}
+
+model User {
+  id           String    @id @default(cuid())
+  fullName     String
+  email        String    @unique
+  passwordHash String
+  role         UserRole
+  createdAt    DateTime  @default(now())
+  reservations Reservation[]
+}
+
+model Room {
+  id          String        @id @default(cuid())
+  name        String        @unique
+  capacity    Int
+  reservations Reservation[]
+  tickets     MaintenanceTicket[]
+}
+
+model Client {
+  id           String        @id @default(cuid())
+  fullName     String
+  phone        String
+  email        String?
+  reservations Reservation[]
+}
+
+model Reservation {
+  id            String            @id @default(cuid())
+  roomId         String
+  room           Room              @relation(fields: [roomId], references: [id])
+  clientId       String
+  client         Client            @relation(fields: [clientId], references: [id])
+  createdById    String
+  createdBy      User              @relation(fields: [createdById], references: [id])
+  eventType      String
+  guestCount     Int
+  startAt        DateTime
+  endAt          DateTime
+  totalAmount    Decimal           @db.Decimal(10, 2)
+  depositAmount  Decimal           @db.Decimal(10, 2)
+  status         ReservationStatus @default(EN_ATTENTE)
+  createdAt      DateTime          @default(now())
+  payments       Payment[]
+  schedules      PaymentSchedule[]
+  contract       Contract?
+
+  @@index([roomId, startAt, endAt])
+}
+
+model Payment {
+  id            String      @id @default(cuid())
+  reservationId String
+  reservation   Reservation @relation(fields: [reservationId], references: [id])
+  amount        Decimal     @db.Decimal(10, 2)
+  method        String
+  paidAt        DateTime
+}
+
+model PaymentSchedule {
+  id            String      @id @default(cuid())
+  reservationId String
+  reservation   Reservation @relation(fields: [reservationId], references: [id])
+  dueDate       DateTime
+  amount        Decimal     @db.Decimal(10, 2)
+  isPaid        Boolean     @default(false)
+}
+
+model Contract {
+  id            String      @id @default(cuid())
+  reservationId String      @unique
+  reservation   Reservation @relation(fields: [reservationId], references: [id])
+  pdfUrl        String
+  createdAt     DateTime    @default(now())
+}
+
+model MaintenanceTicket {
+  id          String              @id @default(cuid())
+  roomId       String
+  room         Room                @relation(fields: [roomId], references: [id])
+  title       String
+  description String
+  priority    String
+  status      String              @default("OPEN")
+  assignedTo  String?
+  createdAt   DateTime            @default(now())
+  logs        MaintenanceLog[]
+}
+
+model MaintenanceLog {
+  id        String            @id @default(cuid())
+  ticketId  String
+  ticket    MaintenanceTicket @relation(fields: [ticketId], references: [id])
+  message   String
+  createdAt DateTime          @default(now())
+}
